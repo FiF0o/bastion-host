@@ -1,0 +1,23 @@
+# Example Terraform variables file
+# Copy this file to terraform.tfvars and update with your actual values
+
+# Your laptop's public IP address (get it from https://whatismyipaddress.com/)
+# Must be in CIDR format with /32 for single IP
+laptop_ip = "203.0.113.100/32"
+
+# Name of your existing AWS key pair for SSH access
+# Create one in AWS Console > EC2 > Key Pairs if you don't have one
+key_pair_name = "my-aws-keypair"
+
+# EC2 instance type - g5.xlarge recommended for GPU acceleration
+# Alternatives: c5.4xlarge (CPU-only), m5.2xlarge (balanced)
+instance_type = "g5.xlarge"
+
+# AWS availability zone within eu-west-1
+availability_zone = "eu-west-1a"
+
+# AWS region (fixed to eu-west-1 per requirements)
+region = "eu-west-1"
+
+# Root volume size in GB (30-100 GB allowed)
+root_volume_size = 50

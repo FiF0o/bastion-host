@@ -1,0 +1,53 @@
+# Terraform sensitive files
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+terraform/terraform.tfstate*
+terraform/*.tfstate*
+terraform/*.tfplan
+terraform/*.tfplan.*
+terraform/crash.log
+terraform/crash.*.log
+terraform/*.tfvars
+!terraform/terraform.tfvars.example
+
+# SSH Keys (PII - never commit)
+terraform/ollama-key*
+terraform/*.pem
+terraform/*.key
+**/id_rsa*
+**/id_ed25519*
+
+# Environment files (contains AWS credentials)
+terraform/.env*
+*/.env*
+.env*
+
+# Terraform override files
+terraform/override.tf
+terraform/override.tf.json
+terraform/*_override.tf
+terraform/*_override.tf.json
+
+# Terraform CLI configuration files
+.terraformrc
+terraform.rc
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+terraform/*.log
