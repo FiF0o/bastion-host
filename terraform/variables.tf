@@ -16,17 +16,33 @@ variable "key_pair_name" {
 variable "instance_type" {
   description = "EC2 instance type for running Ollama"
   type        = string
-  default     = "g5.xlarge"
+  default     = "t3.medium"
 
   validation {
     condition = contains([
-      "t2.small", "t2.medium", "t3.small", "t3.medium",
-      "g5.xlarge", "g5.2xlarge", "g5.4xlarge",
-      "c5.4xlarge", "c5.9xlarge",
-      "m5.2xlarge", "m5.4xlarge",
-      "g4dn.xlarge", "g4dn.2xlarge"
+      "t2.small", "t2.medium", "t3.small", "t3.medium", "t3.large", "t3.xlarge",
+      "m5.large", "m5.xlarge", "m5.2xlarge", "m5.4xlarge", "m5.8xlarge",
+      "c5.large", "c5.xlarge", "c5.2xlarge", "c5.4xlarge", "c5.9xlarge",
+      "g4dn.xlarge", "g4dn.2xlarge", "g4dn.4xlarge", "g4dn.8xlarge",
+      "g5.xlarge", "g5.2xlarge", "g5.4xlarge", "g5.8xlarge"
     ], var.instance_type)
-    error_message = "Instance type must be from the approved list for testing or production use."
+    error_message = "Instance type must be from the approved list. Use larger instances for bigger models."
+  }
+}
+
+variable "ollama_model" {
+  description = "Ollama model to download and configure"
+  type        = string
+  default     = "llama3.2:3b"
+
+  validation {
+    condition = contains([
+      "llama3.2:1b", "llama3.2:3b", "llama3.1:8b", "llama3.1:70b",
+      "llama3:8b", "llama3:70b", "qwen2.5:7b", "qwen2.5:14b", "qwen2.5:32b",
+      "mistral:7b", "mixtral:8x7b", "codellama:7b", "codellama:13b", "codellama:34b",
+      "phi3:3.8b", "phi3:14b", "gemma2:9b", "gemma2:27b"
+    ], var.ollama_model)
+    error_message = "Model must be from the supported list. Ensure your instance has enough RAM for the chosen model."
   }
 }
 

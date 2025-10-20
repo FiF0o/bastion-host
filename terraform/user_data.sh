@@ -115,15 +115,15 @@ if ! curl -f http://localhost:11434/api/tags >/dev/null 2>&1; then
     exit 1
 fi
 
-# Download Llama 3.2 3B model
-log_msg "Downloading Llama 3.2 3B model (this may take several minutes)..."
-if ! timeout 1800 env HOME=/root ollama pull llama3.2:3b; then
+# Download the specified model
+log_msg "Downloading ${ollama_model} model (this may take several minutes)..."
+if ! timeout 1800 env HOME=/root ollama pull ${ollama_model}; then
     log_msg "ERROR: Model download failed"
     exit 1
 fi
 
 # Verify model is available
-if ! env HOME=/root ollama list | grep -q "llama3.2:3b"; then
+if ! env HOME=/root ollama list | grep -q "${ollama_model}"; then
     log_msg "ERROR: Model not found after download"
     exit 1
 fi
@@ -132,7 +132,7 @@ fi
 log_msg "Testing Ollama inference..."
 TEST_RESULT=$(curl -s -X POST http://localhost:11434/api/generate \
     -H "Content-Type: application/json" \
-    -d '{"model": "llama3.2:3b", "prompt": "Hello", "stream": false}' \
+    -d '{"model": "${ollama_model}", "prompt": "Hello", "stream": false}' \
     --max-time 60)
 
 if ! echo "$TEST_RESULT" | jq -e '.response' >/dev/null 2>&1; then
@@ -146,7 +146,7 @@ cat > /usr/local/bin/ollama-health-check.sh << 'EOF'
 echo "=== Ollama Health Check ==="
 echo "Service: $(systemctl is-active ollama)"
 echo "API: $(curl -f http://localhost:11434/api/tags >/dev/null 2>&1 && echo "OK" || echo "FAIL")"
-echo "Model: $(env HOME=/root ollama list | grep -q "llama3.2:3b" && echo "OK" || echo "FAIL")"
+echo "Model: $(env HOME=/root ollama list | grep -q "${ollama_model}" && echo "OK" || echo "FAIL")"
 EOF
 chmod +x /usr/local/bin/ollama-health-check.sh
 
@@ -166,7 +166,7 @@ if ! curl -f http://localhost:11434/api/tags >/dev/null 2>&1; then
     exit 1
 fi
 
-if ! env HOME=/root ollama list | grep -q "llama3.2:3b"; then
+if ! env HOME=/root ollama list | grep -q "${ollama_model}"; then
     log_msg "ERROR: Model not available"
     exit 1
 fi
@@ -174,14 +174,14 @@ fi
 # Success
 echo "SETUP_COMPLETED" > /var/log/ollama-setup-status
 echo "Completion Time: $(date)" >> /var/log/ollama-setup-status
-echo "Model: llama3.2:3b" >> /var/log/ollama-setup-status
+echo "Model: ${ollama_model}" >> /var/log/ollama-setup-status
 
 INSTANCE_IP=$(curl -s http://169.254.169.254/latest/meta-data/local-ipv4)
 log_msg "=== Setup Complete ==="
 log_msg "API Endpoint: http://$INSTANCE_IP:11434"
 log_msg "Health Check: /usr/local/bin/ollama-health-check.sh"
 log_msg "Service Status: $(systemctl is-active ollama)"
-log_msg "Model Available: llama3.2:3b"
+log_msg "Model Available: ${ollama_model}"
 
 # Run health check
 /usr/local/bin/ollama-health-check.sh

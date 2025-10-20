@@ -194,7 +194,9 @@ output "configuration_summary" {
     region            = var.region
     availability_zone = var.availability_zone
     instance_type     = var.instance_type
+    ollama_model      = var.ollama_model
     estimated_cost    = "${lookup(local.cost_estimates, var.instance_type, "unknown")}/day (on-demand pricing)"
+    model_size        = lookup(local.model_info, var.ollama_model, {size = "unknown", ram_required = "unknown"})
   }
 }
 
@@ -212,19 +214,38 @@ output "infrastructure_info" {
   }
 }
 
-# Local values for cost estimates and future use
+# Local values for cost estimates and model information
 locals {
   cost_estimates = {
     "t2.small"     = "~$0.60"
     "t2.medium"    = "~$1.20"
-    "g5.xlarge"    = "~$7.20"
-    "g5.2xlarge"   = "~$14.40"
-    "g5.4xlarge"   = "~$28.80"
-    "c5.4xlarge"   = "~$4.80"
-    "c5.9xlarge"   = "~$10.80"
-    "m5.2xlarge"   = "~$2.64"
-    "m5.4xlarge"   = "~$5.28"
-    "g4dn.xlarge"  = "~$4.32"
-    "g4dn.2xlarge" = "~$8.64"
+    "t3.medium"    = "~$1.20"
+    "t3.large"     = "~$2.40"
+    "t3.xlarge"    = "~$4.80"
+    "m5.large"     = "~$2.88"
+    "m5.xlarge"    = "~$5.76"
+    "m5.2xlarge"   = "~$11.52"
+    "m5.4xlarge"   = "~$23.04"
+    "c5.large"     = "~$2.40"
+    "c5.xlarge"    = "~$4.80"
+    "c5.2xlarge"   = "~$9.60"
+    "c5.4xlarge"   = "~$19.20"
+    "g4dn.xlarge"  = "~$12.72"
+    "g4dn.2xlarge" = "~$22.56"
+    "g5.xlarge"    = "~$30.24"
+    "g5.2xlarge"   = "~$56.16"
+  }
+  
+  model_info = {
+    "llama3.2:1b"   = { size = "~1GB", ram_required = "2GB+" }
+    "llama3.2:3b"   = { size = "~2GB", ram_required = "4GB+" }
+    "llama3.1:8b"   = { size = "~4.7GB", ram_required = "8GB+" }
+    "llama3:8b"     = { size = "~4.7GB", ram_required = "8GB+" }
+    "mistral:7b"    = { size = "~4.1GB", ram_required = "8GB+" }
+    "qwen2.5:7b"    = { size = "~4.4GB", ram_required = "8GB+" }
+    "codellama:13b" = { size = "~7.3GB", ram_required = "16GB+" }
+    "llama3.1:70b"  = { size = "~40GB", ram_required = "64GB+" }
+    "phi3:3.8b"     = { size = "~2.2GB", ram_required = "4GB+" }
+    "gemma2:9b"     = { size = "~5.4GB", ram_required = "8GB+" }
   }
 }

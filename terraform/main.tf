@@ -224,7 +224,9 @@ resource "aws_instance" "ollama_instance" {
   iam_instance_profile = aws_iam_instance_profile.ollama_instance_profile.name
 
   # User data script
-  user_data = base64encode(file("${path.module}/user_data.sh"))
+  user_data = base64encode(templatefile("${path.module}/user_data.sh", {
+    ollama_model = var.ollama_model
+  }))
 
   # Root block device
   root_block_device {

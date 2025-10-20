@@ -5,15 +5,36 @@ Automated deployment of Ollama LLM server on AWS with Terraform.
 ## 📋 Prerequisites
 
 ### 1. Create AWS Key Pair
-Before deploying, create an SSH key pair in AWS:
 
+**Option A: Generate Locally (Recommended)**
+
+You will need your .env file if you chose this option. Please see 2.Create your env file section.
+
+```bash
+# Generate SSH key pair
+ssh-keygen -t rsa -b 4096 -f ./terraform/ollama-key -N ''
+
+# Upload public key to AWS
+aws ec2 import-key-pair \
+  --key-name ollama-key \
+  --public-key-material fileb://./terraform/ollama-key.pub \
+  --region eu-west-1
+
+# Verify upload
+aws ec2 describe-key-pairs --key-names ollama-key --region eu-west-1
+
+# Set correct permissions
+chmod 600 ./terraform/ollama-key
+```
+
+**Option B: Create in AWS Console**
 1. Go to **AWS Console** → **EC2** → **Key Pairs**
 2. Click **"Create key pair"**
 3. Name: `ollama-key`
 4. Type: **RSA**
 5. Format: **.pem**
 6. Download the key file to the `terraform/` directory
-7. Set permissions: `chmod 600 ollama-key`
+7. Set permissions: `chmod 600 ./terraform/ollama-key`
 
 ### 2. Create .env File
 Create a `.env` file in the `terraform/` directory with your AWS credentials and laptop IP:
@@ -45,6 +66,58 @@ export TF_VAR_laptop_ip=203.0.113.1/32
 
 ### 3. Security Note
 The `terraform.tfvars` file should **NOT** contain your laptop IP address. We use the `TF_VAR_laptop_ip` environment variable instead to prevent committing personal IP addresses (PII) to version control.
+
+## ⚙️ Configuration
+
+### Instance & Model Selection
+
+Edit `terraform.tfvars` to configure your deployment:
+
+```bash
+# EC2 instance type - choose based on model requirements
+instance_type = "t3.medium"    # 4GB RAM - good for 1B-3B models
+# instance_type = "t3.large"   # 8GB RAM - good for 7B models  
+# instance_type = "m5.xlarge"  # 16GB RAM - good for 13B+ models
+
+# Ollama model to deploy
+ollama_model = "llama3.2:3b"   # Default: small, fast model
+# ollama_model = "llama3.1:8b" # Larger, more capable model
+# ollama_model = "mistral:7b"  # Alternative 7B model
+```
+
+## 📊 Configuration Options
+
+### Instance Types & Model Compatibility
+
+| Instance Type | RAM | vCPUs | Cost/month | Recommended Models |
+|---------------|-----|-------|------------|-------------------|
+| t3.medium | 4GB | 2 | ~$30 | llama3.2:1b, llama3.2:3b, phi3:3.8b |
+| t3.large | 8GB | 2 | ~$60 | llama3.1:8b, mistral:7b, qwen2.5:7b |
+| m5.xlarge | 16GB | 4 | ~$140 | codellama:13b, qwen2.5:14b, gemma2:9b |
+| m5.2xlarge | 32GB | 8 | ~$280 | llama3.1:70b, qwen2.5:32b |
+| g4dn.xlarge | 16GB + GPU | 4 | ~$380 | Any model with GPU acceleration |
+
+### Supported Models
+
+| Model | Size | RAM Required | Use Case |
+|-------|------|--------------|----------|
+| llama3.2:1b | ~1GB | 2GB+ | Lightweight chat, basic tasks |
+| llama3.2:3b | ~2GB | 4GB+ | General purpose, coding help |
+| llama3.1:8b | ~4.7GB | 8GB+ | Advanced reasoning, complex tasks |
+| mistral:7b | ~4.1GB | 8GB+ | Instruction following, analysis |
+| codellama:13b | ~7.3GB | 16GB+ | Code generation, debugging |
+| llama3.1:70b | ~40GB | 64GB+ | Research, advanced reasoning |
+
+### Model & Instance Compatibility
+
+**⚠️ Important**: Ensure your instance has sufficient RAM for your chosen model:
+
+- **1B-3B models** (llama3.2:1b, llama3.2:3b): t3.medium (4GB RAM) ✅
+- **7B-8B models** (llama3.1:8b, mistral:7b): t3.large (8GB RAM) ✅  
+- **13B+ models** (codellama:13b): m5.xlarge (16GB RAM) ✅
+- **70B+ models** (llama3.1:70b): m5.2xlarge (32GB+ RAM) ✅
+
+**Deployment will fail if the model is too large for the instance!**
 
 ## 🚀 Deployment
 
@@ -421,14 +494,3 @@ sudo journalctl -u ollama -f
 - `user_data.sh` - Automated setup script
 - `variables.tf` - Terraform variables
 - `outputs.tf` - Connection details
-
-
-cmd
-
-ssh -i ./ollama-key -J ec2-user@34.248.186.35 ec2-user@172.31.8.73
-
-
-ssh
-
-
-ssh -i ./ollama-key -J ec2-user@52.31.109.183 ec2-user@172.31.0.18
